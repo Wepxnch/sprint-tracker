@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sprint tracker</title>
+<meta name="claude:search" content="A personal sprint training tracker for a 100m and 200m sprinter. Log track workouts, race and time-trial results, body weight and daily nutrition, and follow a nine-week plan toward a 200m goal time. Bold track-red and white design with a goal countdown, progress charts and logging forms, like a training journal or athlete log.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f3ef,#121010);--card:light-dark(#fff,#1d1918);--ink:light-dark(#171313,#f2ece8);--mute:light-dark(#6b605c,#a99d98);--line:light-dark(#e3dbd5,#332c2a);--red:#c8392b;--red2:light-dark(#a92c20,#e0584a);--blue:light-dark(#1f5fa8,#6ea6ea);--ok:light-dark(#2d7a3e,#6cc283)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Barlow Condensed",Impact,sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+input,select,textarea{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;width:100%;min-height:44px}
+button{min-height:44px;border-radius:8px;border:0;padding:0 16px;cursor:pointer;font-weight:600}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--red);color:#fff;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 46px,rgba(255,255,255,.28) 46px 48px);pointer-events:none}
+.hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;padding-top:30px;padding-bottom:30px;align-items:center}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(34px,6vw,52px)}
+.hero p{margin:.4em 0 0;opacity:.92}
+.times{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:18px}
+.times div{display:flex;flex-direction:column}
+.times b{font:800 clamp(40px,8vw,72px)/1 "Barlow Condensed",sans-serif}
+.times span{font-size:14px;opacity:.9}
+.meter{background:#171313;border-radius:14px;padding:18px;color:#fff}
+.meter h2{font-size:24px}
+.bar{height:16px;background:rgba(255,255,255,.15);border-radius:8px;overflow:hidden;margin:12px 0 6px}
+.bar i{display:block;height:100%;background:#fff;width:0}
+.meter small{font-size:14px;opacity:.85;display:block}
+.ck{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.ck div{background:rgba(255,255,255,.08);border-radius:8px;padding:8px}
+.ck b{font:800 26px/1 "Barlow Condensed",sans-serif;display:block}
+.ck span{font-size:13px;opacity:.85}
+</style>
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <h1>200m: 22.60 to 22.00 by Feb 14</h1>
+      <p id="sub">Log every session, every weigh-in and every meal. The numbers will tell you what's working.</p>
+      <div class="times">
+        <div><b id="pr200">22.60</b><span>200m best</span></div>
+        <div><b id="pr100">11.34</b><span>100m best</span></div>
+        <div><b id="days">–</b><span>days to goal</span></div>
+      </div>
+    </div>
+    <div class="meter">
+      <h2>Progress to goal</h2>
+      <div class="bar"><i id="gbar"></i></div>
+      <small id="gtxt">0.00 s of 0.60 s dropped</small>
+      <div class="ck">
+        <div><b>22.40</b><span>by Jan 4</span></div>
+        <div><b>22.20</b><span>by Jan 25</span></div>
+        <div><b>22.00</b><span>by Feb 14</span></div>
+      </div>
+      <small style="margin-top:12px">Stretch: 21.80 and 11.15 in the 100. Sub-21 is the long game: about 10.55 speed in the 100, built over a full season.</small>
+    </div>
+  </div>
+</header>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+nav a{flex:none;text-decoration:none;color:var(--ink);padding:10px 14px;border-radius:8px;font-weight:600;min-height:44px;display:flex;align-items:center}
+nav a.on{background:var(--ink);color:var(--bg)}
+#status{margin-left:auto;flex:none;font-size:13px;color:var(--mute);align-self:center;padding-left:10px}
+</style>
+<nav><div class="wrap" id="tabs">
+  <a href="#today">Today</a><a href="#workouts">Workouts</a><a href="#weight">Weight</a><a href="#nutrition">Nutrition</a><a href="#plan">Plan</a><a href="#settings">Settings</a>
+  <span id="status">Loading…</span>
+</div></nav>
+
+<style>
+main{padding:24px 0 60px}
+section{display:none}section.on{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h2{font-size:30px;margin-bottom:10px}
+.card h3{font-size:22px;margin:14px 0 6px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.form label{display:flex;flex-direction:column;font-size:14px;color:var(--mute);gap:4px}
+.form .full{grid-column:1/-1}
+.go{background:var(--red);color:#fff}
+.ghost{background:transparent;border:1px solid var(--line)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.kpi b{font:800 40px/1 "Barlow Condensed",sans-serif;display:block}
+.kpi span{font-size:14px;color:var(--mute)}
+.list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.row{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
+.row .d{font-size:14px;color:var(--mute)}
+.row .t{font-weight:600}
+.row .n{font-size:14px;color:var(--mute);white-space:pre-wrap}
+.row button{min-height:36px;padding:0 10px;background:transparent;border:1px solid var(--line);font-size:14px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--red);color:#fff;margin-right:6px}
+.tag.pr{background:var(--ok)}
+.meters{display:flex;flex-direction:column;gap:10px}
+.m{font-size:14px}.m div{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:4px}.m i{display:block;height:100%;background:var(--red)}
+.m.hit i{background:var(--ok)}
+svg.chart{width:100%;height:220px;display:block}
+.empty{color:var(--mute);font-size:15px;padding:10px 0}
+.wk{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.wk.now{background:light-dark(#fdecea,#2a1715);border-radius:10px;padding:14px;border:0}
+.wk h3{font-size:24px;margin:0}
+.wk ul{margin:6px 0 0;padding-left:20px}
+.note{font-size:14px;color:var(--mute)}
+@media(max-width:560px){.wk{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:70px minmax(0,1fr) auto}}
+</style>
+<main><div class="wrap">
+
+<section id="today">
+  <div class="kpis" id="kpis"></div>
+  <div class="grid" style="margin-top:20px">
+    <div class="card"><h2>This week's focus</h2><div id="thisweek"></div></div>
+    <div class="card"><h2>Today's fuel</h2><div class="meters" id="todayfuel"></div><p class="note" id="fuelnote"></p></div>
+  </div>
+  <div class="card" style="margin-top:20px"><h2>Race and time-trial times</h2><svg class="chart" id="timechart"></svg><p class="note">Red line: 200m. Blue line: 100m time ×2, so you can compare speed to 200 pace. Dashed green: goal.</p></div>
+</section>
+
+<section id="workouts">
+  <div class="grid">
+    <div class="card">
+      <h2>Log a session</h2>
+      <form class="form" id="wform">
+        <label>Date<input type="date" name="date" required></label>
+        <label>Type<select name="type">
+          <option>Acceleration</option><option>Max velocity</option><option>Speed endurance</option><option>Special endurance</option><option>Tempo</option><option>Weights</option><option>Plyos</option><option>Race</option><option>Time trial</option><option>Recovery</option>
+        </select></label>
+        <label>Race / TT event<select name="event"><option value="">None</option><option value="100">100m</option><option value="200">200m</option><option value="60">60m</option><option value="150">150m</option><option value="300">300m</option></select></label>
+        <label>Time (s)<input name="time" inputmode="decimal" placeholder="e.g. 22.41"></label>
+        <label>Timing<select name="timing"><option>FAT</option><option>Hand</option></select></label>
+        <label>Effort (RPE 1–10)<input name="rpe" type="number" min="1" max="10"></label>
+        <label class="full">Reps and splits<textarea name="reps" rows="3" placeholder="e.g. 3×150 @ 16.9, 17.1, 17.0 (rest 8 min)"></textarea></label>
+        <label class="full">Notes<textarea name="notes" rows="2" placeholder="How you felt, wind, spikes, soreness"></textarea></label>
+        <button class="go full" type="submit">Save session</button>
+      </form>
+    </div>
+    <div class="card"><h2>Session log</h2><label class="note">Filter<select id="wfilter"><option value="">All types</option></select></label><div class="list" id="wlist"></div></div>
+  </div>
+</section>
+
+<section id="weight">
+  <div class="grid">
+    <div class="card">
+      <h2>Weigh in</h2>
+      <form class="form" id="bform">
+        <label>Date<input type="date" name="date" required></label>
+        <label>Weight (<span class="unit">lb</span>)<input name="w" inputmode="decimal" required></label>
+        <label>Sleep (hrs)<input name="sleep" inputmode="decimal"></label>
+        <label class="full">Notes<input name="notes" placeholder="Morning, after bathroom, before food is most consistent"></label>
+        <button class="go full" type="submit">Save weigh-in</button>
+      </form>
+      <h3>Trend</h3><div class="kpis" id="bkpis"></div>
+    </div>
+    <div class="card"><h2>Weight chart</h2><svg class="chart" id="bchart"></svg><div class="list" id="blist"></div></div>
+  </div>
+</section>
+
+<section id="nutrition">
+  <div class="grid">
+    <div class="card">
+      <h2>Log food</h2>
+      <form class="form" id="fform">
+        <label>Date<input type="date" name="date" required></label>
+        <label>Meal<select name="meal"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option><option>Pre-workout</option><option>Post-workout</option></select></label>
+        <label class="full">What you ate<input name="food" placeholder="e.g. 3 eggs, oatmeal, banana" required></label>
+        <label>Calories<input name="cal" inputmode="numeric"></label>
+        <label>Protein (g)<input name="p" inputmode="numeric"></label>
+        <label>Carbs (g)<input name="c" inputmode="numeric"></label>
+        <label>Fat (g)<input name="f" inputmode="numeric"></label>
+        <label>Water (oz)<input name="water" inputmode="numeric"></label>
+        <button class="go full" type="submit">Save food</button>
+      </form>
+    </div>
+    <div class="card"><h2>Daily totals</h2><label class="note">Day<input type="date" id="fday"></label><div class="meters" id="fmeters" style="margin-top:12px"></div><div class="list" id="flist"></div></div>
+  </div>
+</section>
+
+<section id="plan">
+  <div class="card">
+    <h2>9 weeks to Feb 14</h2>
+    <p class="note">A general framework built around your numbers. If you have a coach, their plan wins. Run hard days only when fresh. Full recovery (6–10 min) between max-speed reps.</p>
+    <div id="weeks"></div>
+  </div>
+</section>
+
+<section id="settings">
+  <div class="card">
+    <h2>Goals and targets</h2>
+    <form class="form" id="sform">
+      <label>200m goal (s)<input name="goal200" inputmode="decimal"></label>
+      <label>Goal date<input type="date" name="goalDate"></label>
+      <label>Starting 200m (s)<input name="start200" inputmode="decimal"></label>
+      <label>Starting 100m (s)<input name="start100" inputmode="decimal"></label>
+      <label>Weight unit<select name="unit"><option>lb</option><option>kg</option></select></label>
+      <label>Start weight<input name="startW" inputmode="decimal"></label>
+      <label>Goal weight<input name="goalW" inputmode="decimal"></label>
+      <label>Calories / day<input name="cal" inputmode="numeric"></label>
+      <label>Protein (g)<input name="p" inputmode="numeric"></label>
+      <label>Carbs (g)<input name="c" inputmode="numeric"></label>
+      <label>Fat (g)<input name="f" inputmode="numeric"></label>
+      <label>Water (oz)<input name="water" inputmode="numeric"></label>
+      <button class="go full" type="submit">Save settings</button>
+    </form>
+    <p class="note">Defaults are set for 6'0", 155 lb, training 5–6 days a week: a small surplus (about 300 cal over maintenance) to add lean muscle at 0.25–0.5 lb per week, about 0.9 g protein per lb, and plenty of carbs for sprint sessions. Real needs vary, so adjust if your weight isn't moving. A coach or sports dietitian can dial this in.</p>
+    <h3>Backup</h3>
+    <p class="note">On a regular website your log is saved in this browser. Download a backup now and then, and use it to move your data to another phone or computer.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px"><button class="ghost" id="exp" type="button">Download backup</button><label class="ghost" style="display:flex;align-items:center;padding:0 16px;border:1px solid var(--line);border-radius:8px;min-height:44px;cursor:pointer;font-weight:600">Restore backup<input type="file" id="imp" accept=".json,application/json" style="display:none"></label></div>
+    <p class="note" id="bkmsg"></p>
+  </div>
+</section>
+
+</div></main>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const parseD=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fmtD=s=>parseD(s).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:null};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+const DEF={goal200:22.00,goalDate:'2027-02-14',start200:22.60,start100:11.34,unit:'lb',startW:155,goalW:160,cal:2900,p:140,c:380,f:90,water:100};
+let S={...DEF}, LOG=[], db=null;
+
+const WEEKS=[
+ ['2026-12-14','Baseline',['Time trial: flying 30m and a 150m all-out','Acceleration 6×30m from blocks','2 lifts: squat, RDL, power cleans','Tempo 8×100 at 70% on grass'],'Get honest numbers to train from.'],
+ ['2026-12-21','Acceleration',['Sled or hill sprints 6×20–30m','Block starts 6×40m','Heavy strength: 3–5 reps','Bounding and hops (low volume)'],'Holiday week: protect sleep and eat enough.'],
+ ['2026-12-28','Max velocity',['Flying 20s/30s 4–6 reps, full rest','Wickets or mini-hurdle runs','Strength + plyos','Tempo day'],'Top speed is your biggest lever for the 200.'],
+ ['2027-01-04','Speed endurance',['3×150m at 95% (8–10 min rest)','Flying 30s ×4','Strength maintenance','Checkpoint: 22.40'],'Hold form when tired; stay tall off the curve.'],
+ ['2027-01-11','Test week',['200m time trial or indoor meet','Accel 4×30m','Light lift','Recovery days around the race'],'Log splits: first 100 vs second 100.'],
+ ['2027-01-18','Special endurance',['2×250m or 300m at 95% (15+ min rest)','Curve running 4×80m','Max velocity flys ×4','Strength: power focus'],'Tough sessions. Fuel carbs before and after.'],
+ ['2027-01-25','Race specific',['3×200m split runs (120+80)','Block starts on the curve','Checkpoint: 22.20','Plyos low volume'],'Practice your race plan: drive, float, finish.'],
+ ['2027-02-01','Sharpen',['Flying 30s ×3, crisp','2×150m at 97% with full rest','Volume down 30–40%','Light lift only'],'Less is more now. Arrive fresh.'],
+ ['2027-02-08','Race week',['Mon: short accels','Wed: 2×100m relaxed fast','Fri: easy, strides','Race the 200'],'Sleep, hydrate, trust it. Go get 22.0.']
+];
+
+// ---------- storage ----------
+const setStatus=t=>$('#status').textContent=t;
+function local(save){try{if(save)localStorage.setItem('sprintTracker',JSON.stringify({S,LOG}));else{const d=JSON.parse(localStorage.getItem('sprintTracker')||'null');if(d){S={...DEF,...d.S};LOG=d.LOG||[]}}}catch(e){}}
+async function putEntry(e){
+  const i=LOG.findIndex(x=>x.id===e.id); if(i>=0)LOG[i]=e; else LOG.push(e); render();
+  if(db){try{await db.doc('log/'+e.id).set(e);setStatus('Saved')}catch(err){setStatus('Save failed');}}else{local(true);setStatus('Saved on this device')}
+}
+async function delEntry(id){
+  LOG=LOG.filter(x=>x.id!==id);render();
+  if(db){try{await db.doc('log/'+id).delete();setStatus('Deleted')}catch(e){setStatus('Delete failed')}}else{local(true)}
+}
+async function putSettings(){
+  render();
+  if(db){try{await db.doc('settings/main').set(S);setStatus('Saved')}catch(e){setStatus('Save failed')}}else{local(true);setStatus('Saved on this device')}
+}
+
+// ---------- helpers ----------
+const byDate=(a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.ts||0)-(b.ts||0);
+const kind=k=>LOG.filter(x=>x.kind===k).sort(byDate);
+const raceTimes=ev=>kind('workout').filter(w=>w.event===ev&&num(w.time)!=null);
+const best=ev=>{const t=raceTimes(ev).map(w=>num(w.time));return t.length?Math.min(...t):null};
+
+function lineChart(svg,series,goal){
+  const draw=()=>{
+    const W=svg.clientWidth||600,H=220,P={l:44,r:12,t:12,b:28};
+    const pts=series.flatMap(s=>s.pts);
+    if(!pts.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".55" font-size="15">Nothing logged yet</text>`;return}
+    const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y).concat(goal!=null?[goal]:[]);
+    let x0=Math.min(...xs),x1=Math.max(...xs);if(x0===x1){x0-=86400000*3;x1+=86400000*3}
+    let y0=Math.min(...ys),y1=Math.max(...ys);const pd=(y1-y0)*.15||0.5;y0-=pd;y1+=pd;
+    const X=x=>P.l+(x-x0)/(x1-x0)*(W-P.l-P.r),Y=y=>P.t+(1-(y-y0)/(y1-y0))*(H-P.t-P.b);
+    let g='';
+    for(let i=0;i<=3;i++){const v=y0+(y1-y0)*i/3;g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".12"/><text x="${P.l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">${v.toFixed(1)}</text>`}
+    if(goal!=null)g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(goal)}" y2="${Y(goal)}" stroke="var(--ok)" stroke-dasharray="6 5" stroke-width="2"/>`;
+    [x0,x1].forEach((x,i)=>g+=`<text x="${X(x)}" y="${H-8}" text-anchor="${i?'end':'start'}" font-size="12" fill="currentColor" opacity=".6">${esc(fmtD(ymd(new Date(x))))}</text>`);
+    series.forEach(s=>{if(!s.pts.length)return;const d=s.pts.map((p,i)=>(i?'L':'M')+X(p.x).toFixed(1)+' '+Y(p.y).toFixed(1)).join('');g+=`<path d="${d}" fill="none" stroke="${s.c}" stroke-width="3" stroke-linejoin="round"/>`+s.pts.map(p=>`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="4" fill="${s.c}"/>`).join('')});
+    svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
+  };
+  draw();if(!svg._ro){svg._ro=new ResizeObserver(()=>svg._draw&&svg._draw());svg._ro.observe(svg)}svg._draw=draw;
+}
+
+// ---------- render ----------
+function render(){
+  $$('.unit').forEach(e=>e.textContent=S.unit);
+  const b200=best('200'),b100=best('100');
+  const cur200=Math.min(S.start200,b200??Infinity),cur100=Math.min(S.start100,b100??Infinity);
+  $('#pr200').textContent=cur200.toFixed(2);$('#pr100').textContent=cur100.toFixed(2);
+  const days=Math.ceil((parseD(S.goalDate)-parseD(today()))/86400000);
+  $('#days').textContent=Math.max(0,days);
+  const need=S.start200-S.goal200,done=Math.max(0,S.start200-cur200);
+  $('#gbar').style.width=Math.min(100,need>0?done/need*100:0)+'%';
+  $('#gtxt').textContent=`${done.toFixed(2)} s of ${need.toFixed(2)} s dropped · ${(cur200-S.goal200>0?(cur200-S.goal200).toFixed(2)+' s to go':'Goal hit!')}`;
+  $('.hero h1').textContent=`200m: ${(+S.start200).toFixed(2)} to ${(+S.goal200).toFixed(2)} by ${fmtD(S.goalDate)}`;
+
+  // today kpis
+  const ws=kind('workout'),wk7=ws.filter(w=>(parseD(today())-parseD(w.date))/86400000<7&&w.date<=today());
+  const bw=kind('weight'),lastW=bw.length?bw[bw.length-1]:null;
+  $('#kpis').innerHTML=[
+    [wk7.length,'sessions last 7 days'],
+    [lastW?num(lastW.w).toFixed(1):'–',`latest weight (${S.unit})`],
+    [b200!=null?b200.toFixed(2):'–','best logged 200m'],
+    [days>0?(Math.max(0,cur200-S.goal200)/Math.max(1,days/7)).toFixed(2):'–','s/week needed']
+  ].map(([v,l])=>`<div class="kpi"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+
+  const t=today();let wi=WEEKS.findIndex((w,i)=>t>=w[0]&&(!WEEKS[i+1]||t<WEEKS[i+1][0]));if(wi<0)wi=t<WEEKS[0][0]?0:WEEKS.length-1;
+  const W=WEEKS[wi];
+  $('#thisweek').innerHTML=`<h3 style="margin-top:0">Week ${wi+1}: ${W[1]}</h3><ul>${W[2].map(x=>`<li>${x}</li>`).join('')}</ul><p class="note">${W[3]}</p>`;
+  $('#weeks').innerHTML=WEEKS.map((w,i)=>`<div class="wk${i===wi?' now':''}"><div><h3>Week ${i+1}</h3><span class="note">${fmtD(w[0])}</span></div><div><b>${w[1]}</b><ul>${w[2].map(x=>`<li>${x}</li>`).join('')}</ul><span class="note">${w[3]}</span></div></div>`).join('');
+
+  const fuel=day=>{const f=kind('food').filter(x=>x.date===day);const s=k=>f.reduce((a,x)=>a+(num(x[k])||0),0);return{f,cal:s('cal'),p:s('p'),c:s('c'),fat:s('f'),water:s('water')}};
+  const meters=(el,d)=>{el.innerHTML=[['Calories',d.cal,S.cal,''],['Protein',d.p,S.p,'g'],['Carbs',d.c,S.c,'g'],['Fat',d.fat,S.f,'g'],['Water',d.water,S.water,'oz']].map(([l,v,g,u])=>{const pc=g?Math.min(100,v/g*100):0;return`<div class="m${pc>=90?' hit':''}">${l}: <b>${Math.round(v)}${u}</b> / ${esc(g)}${u}<div><i style="width:${pc}%"></i></div></div>`}).join('')};
+  const td=fuel(t);meters($('#todayfuel'),td);
+  $('#fuelnote').textContent=td.f.length?`${td.f.length} item${td.f.length>1?'s':''} logged today.`:'Nothing logged today yet.';
+
+  lineChart($('#timechart'),[
+    {c:'var(--red)',pts:raceTimes('200').map(w=>({x:+parseD(w.date),y:num(w.time)}))},
+    {c:'var(--blue)',pts:[]}
+  ],S.goal200);
+  // workouts list
+  const fv=$('#wfilter').value;
+  const types=[...new Set(ws.map(w=>w.type))];$('#wfilter').innerHTML='<option value="">All types</option>'+types.map(x=>`<option${x===fv?' selected':''}>${esc(x)}</option>`).join('');
+  const shown=ws.filter(w=>!fv||w.type===fv).reverse();
+  $('#wlist').innerHTML=shown.length?shown.map(w=>{const isPR=w.event&&num(w.time)!=null&&num(w.time)===best(w.event);return`<div class="row"><div class="d">${esc(fmtD(w.date))}</div><div><div class="t"><span class="tag">${esc(w.type)}</span>${w.event&&w.time?`${esc(w.event)}m ${esc(w.time)}${w.timing==='Hand'?'h':''} ${isPR?'<span class="tag pr">PR</span>':''}`:''}${w.rpe?` <span class="note">RPE ${esc(w.rpe)}</span>`:''}</div>${w.reps?`<div class="n">${esc(w.reps)}</div>`:''}${w.notes?`<div class="n">${esc(w.notes)}</div>`:''}</div><button data-del="${esc(w.id)}">Delete</button></div>`}).join(''):'<p class="empty">No sessions yet. Log today\'s work on the left.</p>';
+
+  // weight
+  $('#bkpis').innerHTML=(()=>{if(!bw.length)return'<p class="empty">No weigh-ins yet.</p>';const l=num(bw[bw.length-1].w),f=num(bw[0].w);const last7=bw.filter(x=>(parseD(t)-parseD(x.date))/86400000<7).map(x=>num(x.w));const avg=last7.length?last7.reduce((a,b)=>a+b,0)/last7.length:l;const two=bw.filter(x=>(parseD(t)-parseD(x.date))/86400000<=21);let rate=null;if(two.length>1){const dd=(parseD(two[two.length-1].date)-parseD(two[0].date))/86400000;if(dd>=6)rate=(num(two[two.length-1].w)-num(two[0].w))/dd*7}return[[l.toFixed(1),'latest'],[avg.toFixed(1),'7-day average'],[rate==null?'–':(rate>0?'+':'')+rate.toFixed(2),'per week (aim +0.25 to +0.5)'],[S.goalW?(S.goalW-l).toFixed(1):'–','to goal weight']].map(([v,k])=>`<div class="kpi"><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('')})();
+  lineChart($('#bchart'),[{c:'var(--red)',pts:bw.map(x=>({x:+parseD(x.date),y:num(x.w)}))}],num(S.goalW));
+  $('#blist').innerHTML=bw.slice().reverse().slice(0,30).map(x=>`<div class="row"><div class="d">${esc(fmtD(x.date))}</div><div><div class="t">${esc(x.w)} ${esc(S.unit)}${x.sleep?` <span class="note">· ${esc(x.sleep)} h sleep</span>`:''}</div>${x.notes?`<div class="n">${esc(x.notes)}</div>`:''}</div><button data-del="${esc(x.id)}">Delete</button></div>`).join('');
+
+  // nutrition
+  const fd=$('#fday').value||t;const d=fuel(fd);meters($('#fmeters'),d);
+  $('#flist').innerHTML=d.f.length?d.f.map(x=>`<div class="row"><div class="d">${esc(x.meal)}</div><div><div class="t">${esc(x.food)}</div><div class="n">${[x.cal&&x.cal+' cal',x.p&&x.p+'g P',x.c&&x.c+'g C',x.f&&x.f+'g F',x.water&&x.water+' oz water'].filter(Boolean).map(esc).join(' · ')}</div></div><button data-del="${esc(x.id)}">Delete</button></div>`).join(''):'<p class="empty">Nothing logged for this day.</p>';
+
+  // settings form
+  const sf=$('#sform');Object.keys(DEF).forEach(k=>{if(sf[k]&&document.activeElement!==sf[k])sf[k].value=S[k]??''});
+}
+// 100m line drawn separately so it shares the chart
+const _render=render;render=function(){_render();const svg=$('#timechart');const s200=raceTimes('200').map(w=>({x:+parseD(w.date),y:num(w.time)}));const s100=raceTimes('100').map(w=>({x:+parseD(w.date),y:num(w.time)*2}));lineChart(svg,[{c:'var(--red)',pts:s200},{c:'var(--blue)',pts:s100}],S.goal200)};
+
+// ---------- events ----------
+const formObj=f=>Object.fromEntries(new FormData(f).entries());
+$('#wform').addEventListener('submit',e=>{e.preventDefault();const o=formObj(e.target);putEntry({id:uid(),kind:'workout',ts:Date.now(),...o});e.target.reset();e.target.date.value=today()});
+$('#bform').addEventListener('submit',e=>{e.preventDefault();const o=formObj(e.target);if(num(o.w)==null)return;putEntry({id:uid(),kind:'weight',ts:Date.now(),...o});e.target.reset();e.target.date.value=today()});
+$('#fform').addEventListener('submit',e=>{e.preventDefault();const o=formObj(e.target);putEntry({id:uid(),kind:'food',ts:Date.now(),...o});$('#fday').value=o.date;const dt=o.date;e.target.reset();e.target.date.value=dt});
+$('#sform').addEventListener('submit',e=>{e.preventDefault();const o=formObj(e.target);for(const k in o){const n=num(o[k]);S[k]=(k==='goalDate'||k==='unit')?o[k]:(o[k]===''?'':n??S[k])}putSettings()});
+$('#wfilter').addEventListener('change',render);$('#fday').addEventListener('change',render);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;if(b.dataset.armed){delEntry(b.dataset.del)}else{b.dataset.armed=1;b.textContent='Sure?';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='Delete'}},3000)}});
+
+$('#exp').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({S,LOG},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sprint-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();$('#bkmsg').textContent='Backup downloaded.'});
+$('#imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.LOG))throw 0;S={...DEF,...d.S};const have=new Set(LOG.map(x=>x.id));for(const x of d.LOG){if(x&&x.id&&!have.has(x.id))await putEntry(x)}await putSettings();$('#bkmsg').textContent='Backup restored: '+d.LOG.length+' entries.'}catch(err){$('#bkmsg').textContent='That file is not a tracker backup.'}e.target.value=''});
+function route(){const h=(location.hash||'#today').slice(1);const id=['today','workouts','weight','nutrition','plan','settings'].includes(h)?h:'today';$$('section').forEach(s=>s.classList.toggle('on',s.id===id));$$('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id));render()}
+addEventListener('hashchange',route);
+
+['#wform','#bform','#fform'].forEach(f=>$(f).date.value=today());$('#fday').value=today();
+local(false);route();
+
+// ---------- db ----------
+(async()=>{
+  let to=setTimeout(()=>setStatus('Saving on this device'),10000);
+  try{
+    db=await window.claude?.use?.('db');
+  }catch(e){db=null}
+  if(!db){clearTimeout(to);setStatus('Saving on this device');return}
+  setStatus('Syncing…');
+  db.doc('settings/main').onSnapshot(s=>{if(s.exists){S={...DEF,...s.data()};render()}},()=>{});
+  db.collection('log').onSnapshot(snap=>{clearTimeout(to);if(snap.metadata&&snap.metadata.fromCache&&!snap.docs.length)return;LOG=snap.docs.map(d=>({id:d.id,...d.data()}));render();setStatus('Synced')},()=>{clearTimeout(to);setStatus('Offline: saving on this device');db=null});
+})();
+}
+</script>
+</body>
+</html>
